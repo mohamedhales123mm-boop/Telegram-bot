@@ -29,4 +29,21 @@ app.add_handler(CommandHandler("start", start))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, reply))
 
 print("البوت يعمل الآن...")
-app.run_polling()
+import threading
+from flask import Flask
+
+web = Flask(__name__)
+
+@web.route("/")
+def home():
+    return "Telegram Bot is Running!"
+
+threading.Thread(
+    target=lambda: app.run_polling(stop_signals=None),
+    daemon=True
+).start()
+
+web.run(
+    host="0.0.0.0",
+    port=int(os.environ.get("PORT", 10000))
+)
