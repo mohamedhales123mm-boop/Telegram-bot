@@ -1,15 +1,12 @@
 
+
 import os
 import threading
 from flask import Flask
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
-    Application,
-    CommandHandler,
-    CallbackQueryHandler,
-    MessageHandler,
-    ContextTypes,
-    filters,
+    Application, CommandHandler, CallbackQueryHandler,
+    MessageHandler, ContextTypes, filters
 )
 
 TOKEN = os.getenv("BOT_TOKEN")
@@ -25,10 +22,9 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("📋 سجل الطلبات", callback_data="history")],
         [InlineKeyboardButton("🎧 الدعم الفني", callback_data="support")],
     ]
-
     await update.message.reply_text(
-        "أهلاً بك في بوت الخدمات!\nاختر من القائمة:",
-        reply_markup=InlineKeyboardMarkup(keyboard),
+        "أهلاً بك في خدمات الاتصالات!",
+        reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
 
@@ -36,15 +32,48 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
 
-    messages = {
-        "calls": "📞 خدمات الاتصال\nالخدمة قيد التجهيز.",
-        "account": "👤 حسابك مسجل في البوت.",
-        "history": "📋 لا توجد طلبات حالياً.",
-        "support": "🎧 للدعم الفني، أرسل رسالتك هنا.",
-    }
+    if query.data == "calls":
+        keyboard = [
+            [InlineKeyboardButton("🇵🇸 فلسطين", callback_data="palestine")],
+            [InlineKeyboardButton("🇮🇱 إسرائيل", callback_data="israel")],
+            [InlineKeyboardButton("⬅️ رجوع", callback_data="home")],
+        ]
+        await query.message.reply_text(
+            "اختر وجهة الاتصال:",
+            reply_markup=InlineKeyboardMarkup(keyboard)
+        )
 
+    elif query.data in ("palestine", "israel"):
+        country = "فلسطين" if query.data == "palestine" else "إسرائيل"
+        await query.message.reply_text(
+            f"🌍 الوجهة: {country}\n"
+            "حالة الخدمة: قيد التحقق من دعم مزود الاتصالات.\n"
+            "لن يتم إجراء أي اتصال قبل تأكيد الخدمة والتكلفة."
+        )
+
+    elif query.data == "account":
+        await query.message.reply_text("👤 حسابك مسجل في البوت.")
+
+    elif query.data == "history":
+        await query.message.reply_text("📋 لا توجد طلبات حالياً.")
+
+    elif query.data == "support":
+        await query.message.reply_text("🎧 أرسل رسالتك للدعم الفني.")
+
+    elif query.data == "home":
+        await start_from_button(query)
+
+
+async def start_from_button(query):
+    keyboard = [
+        [InlineKeyboardButton("📞 خدمات الاتصال", callback_data="calls")],
+        [InlineKeyboardButton("👤 حسابي", callback_data="account")],
+        [InlineKeyboardButton("📋 سجل الطلبات", callback_data="history")],
+        [InlineKeyboardButton("🎧 الدعم الفني", callback_data="support")],
+    ]
     await query.message.reply_text(
-        messages.get(query.data, "خيار غير معروف.")
+        "القائمة الرئيسية:",
+        reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
 
@@ -53,27 +82,22 @@ async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 bot = Application.builder().token(TOKEN).build()
-
 bot.add_handler(CommandHandler("start", start))
 bot.add_handler(CallbackQueryHandler(buttons))
 bot.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, reply))
 
-
 web = Flask(__name__)
-
 
 @web.route("/")
 def home():
     return "Telegram Bot is Running!"
 
-
 threading.Thread(
     target=lambda: bot.run_polling(stop_signals=None),
-    daemon=True,
+    daemon=True
 ).start()
-
 
 web.run(
     host="0.0.0.0",
-    port=int(os.environ.get("PORT", 10000)),
+    port=int(os.environ.get("PORT", 10000))
 )
