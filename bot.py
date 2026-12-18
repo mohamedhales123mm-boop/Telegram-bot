@@ -80,7 +80,6 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "أدخل رقم الهاتف بصيغة دولية.\n"
             "لن يتم الاتصال بهذا الرقم."
         )
-        )
 
     elif query.data == "prices":
         await query.message.reply_text(
