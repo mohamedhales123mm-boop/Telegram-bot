@@ -43,12 +43,42 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
             reply_markup=InlineKeyboardMarkup(keyboard)
         )
 
+
     elif query.data in ("palestine", "israel"):
         country = "فلسطين" if query.data == "palestine" else "إسرائيل"
+
+        keyboard = [
+            [InlineKeyboardButton("📞 تفاصيل المكالمة", callback_data="call_info")],
+            [InlineKeyboardButton("💰 الأسعار", callback_data="prices")],
+            [InlineKeyboardButton("🔐 الخصوصية", callback_data="privacy")],
+            [InlineKeyboardButton("⬅️ رجوع للدول", callback_data="calls")],
+        ]
+
+        context.user_data["country"] = country
+
         await query.message.reply_text(
             f"🌍 الوجهة: {country}\n"
-            "حالة الخدمة: قيد التحقق من دعم مزود الاتصالات.\n"
-            "لن يتم إجراء أي اتصال قبل تأكيد الخدمة والتكلفة."
+            "اختر الخدمة التي تريد معرفة تفاصيلها:",
+            reply_markup=InlineKeyboardMarkup(keyboard)
+        )
+
+    elif query.data == "call_info":
+        await query.message.reply_text(
+            "📞 تفاصيل المكالمة\n"
+            "الخدمة قيد التجهيز والتحقق من دعم الاتصالات."
+        )
+
+    elif query.data == "prices":
+        await query.message.reply_text(
+            "💰 الأسعار\n"
+            "سيتم عرض التكلفة بعد التحقق من مزود الخدمة."
+        )
+
+    elif query.data == "privacy":
+        await query.message.reply_text(
+            "🔐 الخصوصية\n"
+            "لن نعرض رقمك الشخصي للطرف الآخر عبر خدمة معتمدة، "
+            "مع توضيح رقم الخدمة وهوية الجهة المتصلة."
         )
 
     elif query.data == "account":
