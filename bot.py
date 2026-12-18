@@ -63,9 +63,23 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
     elif query.data == "call_info":
+        keyboard = [
+            [InlineKeyboardButton("📱 إدخال رقم الهاتف", callback_data="enter_number")]
+        ]
+
         await query.message.reply_text(
             "📞 تفاصيل المكالمة\n"
-            "الخدمة قيد التجهيز والتحقق من دعم الاتصالات."
+            "الخدمة قيد التجهيز.\n"
+            "يمكنك تجهيز رقم للتأكد من صحة تنسيقه.",
+            reply_markup=InlineKeyboardMarkup(keyboard)
+        )
+
+    elif query.data == "enter_number":
+        context.user_data["waiting_number"] = True
+        await query.message.reply_text(
+            "أدخل رقم الهاتف بصيغة دولية.\n"
+            "لن يتم الاتصال بهذا الرقم."
+        )
         )
 
     elif query.data == "prices":
