@@ -122,8 +122,24 @@ async def start_from_button(query):
 
 
 async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("وصلتني رسالتك!")
+    if context.user_data.get("waiting_number"):
+        number = update.message.text.strip()
 
+        if not number.startswith("+") or not number[1:].isdigit():
+            await update.message.reply_text(
+                "الرقم غير صحيح. استخدم الصيغة الدولية مثل +970123456789"
+            )
+            return
+
+        context.user_data["waiting_number"] = False
+
+        await update.message.reply_text(
+            "تم استلام الرقم والتحقق من تنسيقه فقط.\n"
+            "لم يتم إجراء أي اتصال."
+        )
+        return
+
+    await update.message.reply_text("وصلتني رسالتك!")
 
 bot = Application.builder().token(TOKEN).build()
 bot.add_handler(CommandHandler("start", start))
